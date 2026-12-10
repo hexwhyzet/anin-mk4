@@ -1,0 +1,19 @@
+<!-- @dsCard group="Inputs" height=150 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button</title>
+<style>
+  body { padding: 16px;  }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'ar-stack', style: { gap: 12 } },
+    h('div', { className: 'ar-row' }, h(A.Button, { variant: 'primary', icon: 'play' }, 'Run auto-calibration'), h(A.Button, null, 'Calibrate'), h(A.Button, { variant: 'ghost' }, 'Cancel'), h(A.Button, { variant: 'danger-outline' }, 'Set as Home'), h(A.Button, { disabled: true }, 'Unavailable')),
+    h('div', { className: 'ar-row' }, h(A.Button, { size: 'sm' }, 'Small'), h(A.Button, { size: 'lg', iconOnly: true, icon: 'minus', 'aria-label': 'minus' }), h(A.Button, { size: 'lg', iconOnly: true, icon: 'plus', 'aria-label': 'plus' }), h(A.Button, { variant: 'secondary', icon: 'expand' }, 'Full screen'))));
+</script>
+</body>
+</html>

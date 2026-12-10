@@ -1,0 +1,20 @@
+<!-- @dsCard group="Layout" height=300 width=960 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Shell</title>
+<style>
+  body { padding: 16px; padding: 0; }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(A.Shell, { style: { height: 280 },
+    header: h(A.AppHeader, { nav: h(A.NavTabs, { items: [{ id: 'p', label: 'Control' }, { id: 'c', label: 'Calibration' }, { id: 'o', label: 'Axes' }, { id: 'l', label: 'Log' }] }), statuses: [{ tone: 'ok', label: 'Server' }], actions: h(A.EStop) }) },
+    h(A.PageHead, { title: 'Control' }),
+    h(A.Panel, { title: 'Panel' }, h('p', null, 'Page content.'))));
+</script>
+</body>
+</html>

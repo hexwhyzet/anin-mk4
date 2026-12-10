@@ -1,0 +1,50 @@
+<!-- @dsCard group="Screens" height=900 width=1440 subtitle="Axes · J2 limits changed, not saved" page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ScreenAxes</title>
+<style>
+  body { padding: 16px; padding: 0; }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  var NAV = [{ id: 'control', label: 'Control' }, { id: 'cal', label: 'Calibration' }, { id: 'axes', label: 'Axes' }, { id: 'log', label: 'Log' }];
+  function chrome(page, connected, calibrated, body, banner) {
+    var st = connected
+      ? [{ tone: 'ok', label: 'Server' }, { tone: 'ok', label: 'Teensy', detail: 'COM3' }, { tone: 'ok', label: 'Nano', detail: 'COM4' }, calibrated ? { tone: 'ok', label: 'Calibrated' } : { tone: 'warn', label: 'Not calibrated' }]
+      : [{ tone: 'ok', label: 'Server' }, { tone: 'danger', label: 'Teensy', detail: 'offline' }, { tone: 'danger', label: 'Nano', detail: 'offline' }, { tone: 'warn', label: 'Not calibrated' }];
+    var items = NAV.map(function (n) { return n.id === 'cal' && !calibrated ? Object.assign({}, n, { warn: 'not calibrated' }) : n; });
+    return h(A.Shell, { style: { height: '100vh' },
+      header: h(A.AppHeader, { subtitle: 'v1.2', nav: h(A.NavTabs, { items: items, defaultValue: page }), statuses: st, actions: [connected ? h(A.Button, { key: 'c', variant: 'ghost', size: 'sm' }, 'Disconnect') : null, h(A.EStop, { key: 'e' })] }),
+      banner: banner || (!connected ? h(A.Notice, { tone: 'danger', bar: true, title: 'Teensy not connected', action: h(A.Button, { variant: 'primary', size: 'sm', icon: 'link' }, 'Connect') }, 'Axis motion, gripper and calibration are unavailable.') : null) }, body);
+  }
+
+  var L = [['J1', 12.5, -170, 170], ['J2', -30.2, -42, 90], ['J3', 18, -89, 52], ['J4', 0, -180, 180], ['J5', 45, -105, 105], ['J6', -88.4, -180, 180]];
+  function Axes() {
+    var rows = L.map(function (a) {
+      var dirty = a[0] === 'J2';
+      var lo = dirty ? -40 : a[2];
+      return { key: a[0],
+        j: h('b', { className: 'ar-num' }, a[0]),
+        now: A.format(a[1]) + '°',
+        mn: h(A.Input, { size: 'sm', suffix: '°', defaultValue: A.format(lo, 0), width: 96, dirty: dirty }),
+        mx: h(A.Input, { size: 'sm', suffix: '°', defaultValue: A.format(a[3], 0), width: 96 }),
+        r: h(A.RangeBar, { min: lo, max: a[3], value: a[1], domain: [-180, 180] }) };
+    });
+    return chrome('axes', true, true, [
+      h(A.PageHead, { key: 'h', title: 'Axes', subtitle: 'Software motion limits' }),
+      h(A.Panel, { key: 'lim', title: 'Axis limits', meta: 'degrees', flush: true, footer: h(A.SaveBar, { dirty: 1, note: 'sent to the Teensy on save' }) },
+        h('div', { style: { padding: '12px 16px 4px' } }, h('p', null, 'Jog and programs keep each axis within its limits. A limit wider than the axis travel lets the axis hit its hard stop.')),
+        h(A.Table, { columns: [
+          { key: 'j', label: 'Axis', width: 56 }, { key: 'now', label: 'Now', align: 'num', width: 100 },
+          { key: 'mn', label: 'Min', width: 120 }, { key: 'mx', label: 'Max', width: 120 },
+          { key: 'r', label: 'Range on a −180° to 180° scale' }], rows: rows }))
+    ]);
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Axes));
+</script>
+</body>
+</html>

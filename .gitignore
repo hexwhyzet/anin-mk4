@@ -1,0 +1,18 @@
+.DS_Store
+__pycache__/
+venv/
+node_modules/
+dist/
+*.log
+xcuserdata/
+# access code of the phone remote, created on first start
+backend/remote_code
+backend/teleop_lock.json
+# recordings, models and run frames: too big for git
+datasets/
+train/runs/
+train/act_ar4*/
+train/outputs/
+programs/*_last.jpg
+# calibration of the arm on this machine
+backend/calibration_state.json

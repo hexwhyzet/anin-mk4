@@ -1,0 +1,21 @@
+<!-- @dsCard group="Axes" height=200 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>RangeBar</title>
+<style>
+  body { padding: 16px;  }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'ar-stack', style: { gap: 10, maxWidth: 520 } },
+    h(A.RangeBar, { min: -170, max: 170, value: 12.5 }),
+    h(A.RangeBar, { min: -42, max: 90, value: 86 }),
+    h(A.RangeBar, { min: -89, max: 52, domain: [-180, 180], value: -20 }),
+    h(A.RangeBar, { min: -105, max: 105 })));
+</script>
+</body>
+</html>

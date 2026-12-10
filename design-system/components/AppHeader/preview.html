@@ -1,0 +1,26 @@
+<!-- @dsCard group="Layout" height=210 width=1360 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AppHeader</title>
+<style>
+  body { padding: 16px; padding: 16px 0; }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'ar-stack' },
+    h(A.AppHeader, { subtitle: 'v1.2', nav: h(A.NavTabs, { items: [{ id: 'p', label: 'Control' }, { id: 'c', label: 'Calibration' }, { id: 'o', label: 'Axes' }, { id: 'l', label: 'Log' }] }), statuses: [
+      { tone: 'ok', label: 'Server' }, { tone: 'ok', label: 'Teensy', detail: 'COM3' },
+      { tone: 'ok', label: 'Nano', detail: 'COM4' }, { tone: 'ok', label: 'Calibrated' }],
+      actions: [h(A.Button, { key: 'd', variant: 'ghost', size: 'sm' }, 'Disconnect'), h(A.EStop, { key: 's' })] }),
+    h(A.AppHeader, { subtitle: 'v1.2', nav: h(A.NavTabs, { defaultValue: 'c', items: [{ id: 'p', label: 'Control' }, { id: 'c', label: 'Calibration', warn: true }, { id: 'o', label: 'Axes' }, { id: 'l', label: 'Log' }] }), statuses: [
+      { tone: 'ok', label: 'Server' }, { tone: 'danger', label: 'Teensy', detail: 'offline' },
+      { tone: 'danger', label: 'Nano', detail: 'offline' }, { tone: 'warn', label: 'Not calibrated' }],
+      actions: h(A.EStop) }),
+    h(A.Notice, { tone: 'danger', bar: true, title: 'Teensy not connected', action: h(A.Button, { variant: 'primary', size: 'sm', icon: 'link' }, 'Connect') }, 'Axis motion, gripper and calibration are unavailable.')));
+</script>
+</body>
+</html>

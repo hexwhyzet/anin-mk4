@@ -1,0 +1,21 @@
+<!-- @dsCard group="Data" height=210 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Table</title>
+<style>
+  body { padding: 16px;  }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(A.Panel, { flush: true }, h(A.Table, {
+    columns: [{ key: 'j', label: 'Axis' }, { key: 'a', label: 'Angle', align: 'num' }, { key: 's', label: 'Status' }, { key: 'o', label: 'Offset', hint: 'Added to the limit switch angle' }, { key: 'e', label: 'Encoder', align: 'center' }],
+    rows: [
+      { j: h('b', { className: 'ar-num' }, 'J1'), a: '12.50°', s: h(A.StatusChip, { tone: 'ok', label: 'Done' }), o: h(A.Input, { size: 'sm', suffix: '°', defaultValue: '0', width: 90 }), e: h(A.Checkbox, { defaultChecked: true, 'aria-label': 'J1 encoder' }) },
+      { j: h('b', { className: 'ar-num' }, 'J2'), a: '—', s: h(A.StatusChip, { tone: 'idle', label: 'Waiting' }), o: h(A.Input, { size: 'sm', suffix: '°', defaultValue: '1.5', width: 90, dirty: true }), e: h(A.Checkbox, { defaultChecked: true, 'aria-label': 'J2 encoder' }) }] })));
+</script>
+</body>
+</html>

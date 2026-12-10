@@ -1,0 +1,5 @@
+aiohttp
+pyserial
+opencv-python
+mcap
+mcap-ros2-support

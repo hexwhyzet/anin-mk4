@@ -1,0 +1,38 @@
+{
+ "points": [],
+ "zeros": {
+  "J1calOff": 3.5,
+  "J1CalDir": "1",
+  "J2calOff": -1.7,
+  "J2CalDir": "0",
+  "J3calOff": 2.0,
+  "J3CalDir": "1",
+  "J4calOff": 3.0,
+  "J4CalDir": "0",
+  "J5calOff": -13.3,
+  "J5CalDir": "0",
+  "J6calOff": -2.0,
+  "J6CalDir": "1",
+  "J1PosLim": "170",
+  "J1NegLim": "170",
+  "J2PosLim": "90",
+  "J2NegLim": "42",
+  "J3PosLim": "52",
+  "J3NegLim": "89",
+  "J4PosLim": "180",
+  "J4NegLim": "180",
+  "J5PosLim": "105",
+  "J5NegLim": "50.6",
+  "J6PosLim": "180",
+  "J6NegLim": "180"
+ },
+ "cube_px": 44.06765401363373,
+ "observe": [
+  0.011,
+  0.0,
+  0.009,
+  0.0,
+  54.003,
+  0.023
+ ]
+}

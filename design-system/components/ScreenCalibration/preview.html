@@ -1,0 +1,69 @@
+<!-- @dsCard group="Screens" height=1100 width=1440 subtitle="Calibration · stage 2 running, one offset changed" page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ScreenCalibration</title>
+<style>
+  body { padding: 16px; padding: 0; }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  var NAV = [{ id: 'control', label: 'Control' }, { id: 'cal', label: 'Calibration' }, { id: 'axes', label: 'Axes' }, { id: 'log', label: 'Log' }];
+  function chrome(page, connected, calibrated, body, banner) {
+    var st = connected
+      ? [{ tone: 'ok', label: 'Server' }, { tone: 'ok', label: 'Teensy', detail: 'COM3' }, { tone: 'ok', label: 'Nano', detail: 'COM4' }, calibrated ? { tone: 'ok', label: 'Calibrated' } : { tone: 'warn', label: 'Not calibrated' }]
+      : [{ tone: 'ok', label: 'Server' }, { tone: 'danger', label: 'Teensy', detail: 'offline' }, { tone: 'danger', label: 'Nano', detail: 'offline' }, { tone: 'warn', label: 'Not calibrated' }];
+    var items = NAV.map(function (n) { return n.id === 'cal' && !calibrated ? Object.assign({}, n, { warn: 'not calibrated' }) : n; });
+    return h(A.Shell, { style: { height: '100vh' },
+      header: h(A.AppHeader, { subtitle: 'v1.2', nav: h(A.NavTabs, { items: items, defaultValue: page }), statuses: st, actions: [connected ? h(A.Button, { key: 'c', variant: 'ghost', size: 'sm' }, 'Disconnect') : null, h(A.EStop, { key: 'e' })] }),
+      banner: banner || (!connected ? h(A.Notice, { tone: 'danger', bar: true, title: 'Teensy not connected', action: h(A.Button, { variant: 'primary', size: 'sm', icon: 'link' }, 'Connect') }, 'Axis motion, gripper and calibration are unavailable.') : null) }, body);
+  }
+
+  var AX = [['J1', 12.5, 1, 0, 'ok'], ['J2', -30.2, 1, 0, 'ok'], ['J3', 18, 1, 0, 'ok'], ['J4', null, 2, 0, 'run'], ['J5', null, 2, 1.5, 'idle'], ['J6', null, 2, 0, 'idle']];
+  var DIR = [{ value: 1, label: 'Forward' }, { value: 0, label: 'Reverse' }];
+  function chip(s) { return s === 'ok' ? h(A.StatusChip, { tone: 'ok', label: 'Done' }) : s === 'run' ? h(A.StatusChip, { tone: 'warn', label: 'Homing' }) : h(A.StatusChip, { tone: 'idle', label: 'Waiting' }); }
+  function Cal() {
+    var rows = AX.map(function (a, i) {
+      return { key: a[0],
+        j: h('b', { className: 'ar-num' }, a[0]),
+        a: a[1] == null ? h('span', { style: { color: 'var(--ink-faint)' } }, '—') : A.format(a[1]) + '°',
+        s: chip(a[4]),
+        st: h(A.Segmented, { label: a[0] + ' stage', hideLabel: true, mono: true, options: [{ value: 1, label: '1' }, { value: 2, label: '2' }], defaultValue: a[2] }),
+        o: h(A.Input, { size: 'sm', suffix: '°', defaultValue: String(a[3]).replace('-', '−'), width: 96, dirty: a[3] !== 0 }),
+        d: h(A.Select, { size: 'sm', options: DIR, defaultValue: i % 2 ? 0 : 1, width: 124 }),
+        l: h(A.Select, { size: 'sm', options: ['HIGH', 'LOW'], width: 92 }),
+        e: h(A.Checkbox, { defaultChecked: true, 'aria-label': a[0] + ' encoder' }),
+        b: h(A.Button, { size: 'sm' }, 'Calibrate') };
+    });
+    return chrome('cal', true, false, [
+      h(A.PageHead, { key: 'h', title: 'Calibration', subtitle: 'Referencing the axes to their limit switches' }),
+      h(A.Panel, { key: 'auto', title: 'Auto-calibration', meta: 'Shoulder, then wrist',
+        actions: [h(A.Button, { key: 's', variant: 'ghost', size: 'sm', icon: 'pause' }, 'Abort'), h(A.Button, { key: 'r', variant: 'primary', size: 'sm', icon: 'play', disabled: true }, 'Run')] },
+        h(A.Stages, { stages: [
+          { title: 'Stage 1 · shoulder', joints: 'J1 J2 J3', state: 'done', status: h(A.StatusChip, { tone: 'ok', label: 'Done' }) },
+          { title: 'Stage 2 · wrist', joints: 'J4 J5 J6', state: 'active', status: h(A.StatusChip, { tone: 'warn', label: 'Running · J4' }) }] }),
+        h('p', null, 'Each axis drives to its limit switch, then takes the switch angle plus its offset. Assign axes to stages in the table below.')),
+      h(A.Panel, { key: 'axes', title: 'Axes', meta: 'J1–J6', flush: true,
+        actions: h(A.Checkbox, { label: 'External axes J7–J9' }),
+        footer: h(A.SaveBar, { dirty: 1 }) },
+        h(A.Table, { columns: [
+          { key: 'j', label: 'Axis', width: 56 }, { key: 'a', label: 'Angle', align: 'num', width: 90 }, { key: 's', label: 'Status' },
+          { key: 'st', label: 'Stage', hint: 'Auto-calibration stage this axis belongs to' },
+          { key: 'o', label: 'Offset', hint: 'Added to the switch angle once the switch trips' },
+          { key: 'd', label: 'Direction', hint: 'Which way the axis drives to its limit switch' },
+          { key: 'l', label: 'Limit switch', hint: 'Signal level when the switch trips' },
+          { key: 'e', label: 'Encoder', align: 'center' }, { key: 'b', label: '', align: 'end' }], rows: rows })),
+      h(A.Panel, { key: 'force', tone: 'danger', title: 'Setup: force position' },
+        h('p', null, 'Declares the current position to be a known pose, with no motion. If the robot is not exactly in that pose, every coordinate will be wrong and the limits no longer protect it. For commissioning and testing only.'),
+        h('div', { className: 'ar-row' },
+          h(A.Button, { variant: 'danger-outline' }, h('span', null, 'Set as Home ', h('span', { className: 'ar-num', style: { fontWeight: 400 } }, '(0, 0, 0, 0, 45, 0)'))),
+          h(A.Button, { variant: 'danger-outline' }, h('span', null, 'Set as Rest ', h('span', { className: 'ar-num', style: { fontWeight: 400 } }, '(0, 0, −89, 0, 0, 0)')))))
+    ]);
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Cal));
+</script>
+</body>
+</html>

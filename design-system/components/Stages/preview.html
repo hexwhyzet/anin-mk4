@@ -1,0 +1,19 @@
+<!-- @dsCard group="Axes" height=90 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Stages</title>
+<style>
+  body { padding: 16px;  }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stages, { stages: [
+    { title: 'Stage 1 · shoulder', joints: 'J1 J2 J3', state: 'done', status: h(A.StatusChip, { tone: 'ok', label: 'Done' }) },
+    { title: 'Stage 2 · wrist', joints: 'J4 J5 J6', state: 'active', status: h(A.StatusChip, { tone: 'warn', label: 'Running' }) }] }));
+</script>
+</body>
+</html>

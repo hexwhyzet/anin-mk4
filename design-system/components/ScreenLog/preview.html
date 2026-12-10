@@ -1,0 +1,46 @@
+<!-- @dsCard group="Screens" height=900 width=1440 subtitle="Log · Teensy not connected" page -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ScreenLog</title>
+<style>
+  body { padding: 16px; padding: 0; }
+  .logpanel { flex: 1; min-height: 0; } .logpanel .ar-panel__body { min-height: 0; } .logpanel .ar-log { flex: 1; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var A = window.AR4, h = React.createElement, useState = React.useState;
+  var NAV = [{ id: 'control', label: 'Control' }, { id: 'cal', label: 'Calibration' }, { id: 'axes', label: 'Axes' }, { id: 'log', label: 'Log' }];
+  function chrome(page, connected, calibrated, body, banner) {
+    var st = connected
+      ? [{ tone: 'ok', label: 'Server' }, { tone: 'ok', label: 'Teensy', detail: 'COM3' }, { tone: 'ok', label: 'Nano', detail: 'COM4' }, calibrated ? { tone: 'ok', label: 'Calibrated' } : { tone: 'warn', label: 'Not calibrated' }]
+      : [{ tone: 'ok', label: 'Server' }, { tone: 'danger', label: 'Teensy', detail: 'offline' }, { tone: 'danger', label: 'Nano', detail: 'offline' }, { tone: 'warn', label: 'Not calibrated' }];
+    var items = NAV.map(function (n) { return n.id === 'cal' && !calibrated ? Object.assign({}, n, { warn: 'not calibrated' }) : n; });
+    return h(A.Shell, { style: { height: '100vh' },
+      header: h(A.AppHeader, { subtitle: 'v1.2', nav: h(A.NavTabs, { items: items, defaultValue: page }), statuses: st, actions: [connected ? h(A.Button, { key: 'c', variant: 'ghost', size: 'sm' }, 'Disconnect') : null, h(A.EStop, { key: 'e' })] }),
+      banner: banner || (!connected ? h(A.Notice, { tone: 'danger', bar: true, title: 'Teensy not connected', action: h(A.Button, { variant: 'primary', size: 'sm', icon: 'link' }, 'Connect') }, 'Axis motion, gripper and calibration are unavailable.') : null) }, body);
+  }
+
+  var LINES = [
+    { t: '18:33:05', level: 'info', text: 'AR4 Console: http://127.0.0.1:8770' },
+    { t: '18:33:05', level: 'info', text: 'Configuration loaded from ARconfig.json' },
+    { t: '18:33:06', level: 'error', text: 'Teensy: port COM3 not found' },
+    { t: '18:33:06', level: 'error', text: 'Nano: port COM4 not found' },
+    { t: '18:33:06', level: 'warn', text: 'Not calibrated: the limits give no protection' },
+    { t: '18:35:41', level: 'info', text: 'Scanning for devices… 0 ports found' }];
+  function Log() {
+    return chrome('log', false, false, [
+      h(A.PageHead, { key: 'h', title: 'Log', subtitle: 'Server events and controller traffic' }),
+      h(A.Panel, { key: 'l', className: 'logpanel', title: 'Events', meta: LINES.length + ' lines', flush: true,
+        actions: [h(A.Segmented, { key: 'f', label: 'Level', hideLabel: true, options: ['All', 'Warnings', 'Errors', 'Traffic'], defaultValue: 'All' }),
+          h(A.Button, { key: 'p', size: 'sm', variant: 'ghost', icon: 'pause' }, 'Pause'),
+          h(A.Button, { key: 'd', size: 'sm', variant: 'ghost', icon: 'download' }, 'Download'),
+          h(A.Button, { key: 'c', size: 'sm', variant: 'ghost', icon: 'trash' }, 'Clear')] },
+        h(A.LogView, { lines: LINES }))
+    ]);
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Log));
+</script>
+</body>
+</html>

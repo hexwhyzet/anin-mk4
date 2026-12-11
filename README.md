@@ -26,7 +26,7 @@
 
 The arm copies the motion of an iPhone, tracked with ARKit. A [1€ filter](https://gery.casiez.net/1euro/) removes hand tremor.
 
-The phone sits in a 3D-printed pistol grip and locks with a shutter.
+The phone sits in a [3D-printed](hardware) pistol grip and locks with a shutter.
 
 The training set is 62 demonstrations like this one:
 
@@ -69,6 +69,7 @@ Click a cube in the console, and the arm does the rest. Four autonomous runs:
 | [`backend/`](backend) | Robot control, inverse kinematics, safety limits, recording: Python, aiohttp |
 | [`frontend/`](frontend) | Operator console: React, TypeScript, on its own [`design-system/`](design-system) |
 | [`train/`](train) | Dataset conversion, ACT training, Core ML export, inference |
+| [`hardware/`](hardware) | 3D-printed parts: phone holder, camera box and holder, cube, drop bin |
 | [`programs/`](programs) | The same task without learning: scripted pick and place with classical vision |
 
 <details>
